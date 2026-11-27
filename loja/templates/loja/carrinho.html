@@ -1,0 +1,133 @@
+{% extends 'loja/base.html' %}
+
+{% block titulo %}Meu carrinho | Essenza{% endblock %}
+
+{% block conteudo %}
+
+<section class="cart-page">
+
+    <span class="eyebrow">SUA SELEÇÃO</span>
+    <h1>Meu carrinho</h1>
+
+    <a class="back-link" href="{% url 'catalogo' %}">
+        ← Continuar comprando
+    </a>
+
+    {% if itens %}
+
+    <div class="cart-layout">
+
+        <div class="cart-items">
+
+            {% for item in itens %}
+
+                <article class="cart-item">
+                    <div>
+                        <small>{{ item.produto.categoria.nome }}</small>
+                        <h3>{{ item.produto.nome }}</h3>
+                        <p>R$ {{ item.produto.preco }} por unidade</p>
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'atualizar_carrinho' item.produto.id %}">
+                        {% csrf_token %}
+
+                        <label>Quantidade</label>
+
+                        <input type="number"
+                               name="quantidade"
+                               min="1"
+                               value="{{ item.quantidade }}"
+                               required>
+
+                        <button class="small-button">
+                            Atualizar
+                        </button>
+                    </form>
+
+                    <div class="item-total">
+                        <strong>R$ {{ item.subtotal }}</strong>
+
+                        <form method="post"
+                              action="{% url 'remover_carrinho' item.produto.id %}">
+                            {% csrf_token %}
+                            <button class="remove-button">
+                                Remover
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <aside class="resumo">
+            <h2>Resumo do pedido</h2>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>R$ {{ total }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Entrega</span>
+                <span>Grátis</span>
+            </div>
+
+            <hr>
+
+            <div class="summary-row total">
+                <strong>Total</strong>
+                <strong>R$ {{ total }}</strong>
+            </div>
+
+            {% if user.is_authenticated %}
+
+                <form method="post" action="{% url 'checkout' %}">
+                    {% csrf_token %}
+
+                    <button class="btn full-button">
+                        Finalizar compra →
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a class="btn full-button"
+                   href="{% url 'rest_framework:login' %}?next=/carrinho/">
+                    Entrar para finalizar
+                </a>
+
+                <p class="subtitle">
+                    Seu carrinho será mantido após o login.
+                </p>
+
+            {% endif %}
+
+            <p class="secure-text">
+                Compra protegida pelo sistema Essenza.
+                Ambiente acadêmico de demonstração.
+            </p>
+        </aside>
+
+    </div>
+
+    {% else %}
+
+        <div class="empty-cart">
+            <h2>Seu carrinho está vazio.</h2>
+
+            <p>Descubra nossa seleção de produtos.</p>
+
+            <a class="btn" href="{% url 'catalogo' %}">
+                Explorar catálogo
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,36 @@
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Arquivos Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Banco de dados local
+db.sqlite3
+db.sqlite3-journal
+
+# Variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Editor de codigo
+.vscode/
+.idea/
+
+# Arquivos temporarios
+*.log
+.DS_Store
+Thumbs.db
+
+# Testes
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Arquivos estaticos coletados
+staticfiles/

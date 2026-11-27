@@ -1,0 +1,114 @@
+{% extends 'loja/base.html' %}
+
+{% block titulo %}Avaliações | Essenza{% endblock %}
+
+{% block conteudo %}
+
+<section class="dashboard">
+
+    <span class="eyebrow">EXPERIÊNCIA ESSENZA</span>
+
+    <h1>Avaliações de clientes</h1>
+
+    <h2>{{ produto.nome }}</h2>
+
+    <a class="back-link" href="{% url 'catalogo' %}">
+        ← Voltar ao catálogo
+    </a>
+
+    <section class="dashboard-section">
+
+        <h2>Compartilhe sua experiência</h2>
+
+        {% if ja_avaliou %}
+
+            <p>Você já avaliou este produto. Obrigado!</p>
+
+        {% elif pode_avaliar %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <label>Sua avaliação</label>
+
+                <div class="star-rating">
+
+                    <input type="radio" id="star5"
+                           name="nota" value="5" required>
+                    <label for="star5">★</label>
+
+                    <input type="radio" id="star4"
+                           name="nota" value="4">
+                    <label for="star4">★</label>
+
+                    <input type="radio" id="star3"
+                           name="nota" value="3">
+                    <label for="star3">★</label>
+
+                    <input type="radio" id="star2"
+                           name="nota" value="2">
+                    <label for="star2">★</label>
+
+                    <input type="radio" id="star1"
+                           name="nota" value="1">
+                    <label for="star1">★</label>
+
+                </div>
+
+                <textarea name="comentario"
+                          maxlength="500"
+                          placeholder="Conte como foi sua experiência..."
+                          required></textarea>
+
+                <button class="btn">
+                    Publicar avaliação
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p>
+                Apenas clientes com compras pagas ou enviadas
+                podem avaliar este produto.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <h2>Opiniões dos compradores</h2>
+
+        {% for avaliacao in avaliacoes %}
+
+            <article class="review-card">
+
+                <strong>{{ avaliacao.comprador.username }}</strong>
+
+                <div class="review-stars">
+                    {{ avaliacao.nota }} / 5 ★
+                </div>
+
+                <small>Compra verificada ✓</small>
+
+                <p>{{ avaliacao.comentario }}</p>
+
+                <small>
+                    {{ avaliacao.criado_em|date:"d/m/Y" }}
+                </small>
+
+            </article>
+
+        {% empty %}
+
+            <p>Este produto ainda não possui avaliações.</p>
+
+        {% endfor %}
+
+    </section>
+
+</section>
+
+{% endblock %}

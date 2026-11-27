@@ -1,0 +1,279 @@
+{% extends 'loja/base.html' %}
+
+{% block titulo %}Essenza | Descubra o essencial{% endblock %}
+
+{% block conteudo %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">CURADORIA ESSENZA</span>
+
+        <h1>O essencial é<br>extraordinário.</h1>
+
+        <p>
+            Descubra produtos selecionados para transformar
+            sua rotina com estilo e personalidade.
+        </p>
+
+        <a class="btn" href="#produtos">
+            Explorar catálogo →
+        </a>
+    </div>
+
+    <div class="hero-art">
+        <span>e.</span>
+        <small>DESIGN & LIFESTYLE</small>
+    </div>
+</section>
+
+<section class="beneficios">
+    <div>✧ Produtos selecionados</div>
+    <div>✧ Compra simplificada</div>
+    <div>✧ Diversidade de vendedores</div>
+</section>
+
+<section id="produtos" class="catalogo">
+
+    <span class="eyebrow">NOSSA CURADORIA</span>
+    <h2>Descubra nossa seleção</h2>
+
+    <p class="subtitle">
+        Encontre o que combina com você.
+    </p>
+
+    <form id="form-csrf">
+        {% csrf_token %}
+    </form>
+
+    <div class="filtros">
+        <input type="search" id="busca"
+               placeholder="Buscar produtos...">
+
+        <select id="categoria">
+            <option value="">Todas as categorias</option>
+        </select>
+
+        <select id="ordenacao">
+            <option value="">Ordenar produtos</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+        </select>
+
+        <input type="number" id="preco-max"
+               min="0" placeholder="Preço máximo">
+    </div>
+
+    <p id="status">Carregando produtos...</p>
+
+    <div id="grade" class="grade"></div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const grade = document.getElementById('grade');
+    const status = document.getElementById('status');
+    const busca = document.getElementById('busca');
+    const categoria = document.getElementById('categoria');
+    const ordenacao = document.getElementById('ordenacao');
+    const precoMax = document.getElementById('preco-max');
+
+    const csrf = document.querySelector(
+        '#form-csrf [name=csrfmiddlewaretoken]'
+    ).value;
+
+    let produtos = [];
+
+    const imagens = {
+        'Vaso de ceramica': 'photo-1578749556568-bc2c40e68b61',
+        'Luminaria de mesa': 'photo-1507473885765-e6ed057f782c',
+        'Camiseta Essential': 'photo-1521572163474-6864f9cf17ab',
+        'Bolsa Canvas': 'photo-1548036328-c9fa89d128fa',
+        'Fone Bluetooth': 'photo-1505740420928-5e560c06d30e',
+        'Teclado sem fio': 'photo-1587829741301-dc798b83add3',
+        'Garrafa termica': 'photo-1602143407151-7111542de6e8',
+        'Relogio Classic': 'photo-1524805444758-089113d48a6d',
+        'Livro de Design': 'photo-1544947950-fa07a98d237f',
+        'Caderno Premium': 'photo-1531346878377-a5be20888e57'
+    };
+
+    function moeda(valor) {
+        return Number(valor).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+    }
+
+    async function adicionar(id, botao) {
+        botao.disabled = true;
+
+        try {
+            const resposta = await fetch(
+                '/carrinho/adicionar/' + id + '/',
+                {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrf,
+                        'X-Requested-With': 'fetch'
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error('Falha ao adicionar');
+            }
+
+            const dados = await resposta.json();
+
+            gravarContador(dados.itens);
+
+            botao.textContent = 'Adicionado ✓';
+
+            setTimeout(() => {
+                botao.textContent = 'Adicionar ao carrinho';
+                botao.disabled = false;
+            }, 1200);
+
+        } catch (erro) {
+            alert('Não foi possível adicionar o produto.');
+            botao.disabled = false;
+        }
+    }
+
+    function renderizar() {
+        grade.replaceChildren();
+
+        let lista = produtos.filter(p => {
+            const texto = (
+                p.nome + ' ' + p.descricao
+            ).toLowerCase();
+
+            return texto.includes(busca.value.toLowerCase())
+                && (!categoria.value ||
+                    p.categoria_nome === categoria.value)
+                && (!precoMax.value ||
+                    Number(p.preco) <= Number(precoMax.value));
+        });
+
+        if (ordenacao.value === 'menor') {
+            lista.sort((a, b) => a.preco - b.preco);
+        }
+
+        if (ordenacao.value === 'maior') {
+            lista.sort((a, b) => b.preco - a.preco);
+        }
+
+        status.textContent = lista.length + ' produto(s) encontrado(s)';
+
+        lista.forEach(p => {
+            const card = document.createElement('article');
+            card.className = 'card';
+
+            const foto = document.createElement('div');
+            foto.className = 'product-image';
+
+            const imagemId = imagens[p.nome];
+
+            if (imagemId) {
+                const imagem = document.createElement('img');
+
+                imagem.src = 'https://images.unsplash.com/'
+                    + imagemId + '?w=600&auto=format&fit=crop&q=80';
+
+                imagem.alt = p.nome;
+                imagem.loading = 'lazy';
+
+                imagem.onerror = () => {
+                    imagem.remove();
+                    foto.textContent = p.nome;
+                };
+
+                foto.appendChild(imagem);
+            } else {
+                foto.textContent = p.nome;
+            }
+
+            const info = document.createElement('div');
+            info.className = 'product-info';
+
+            const cat = document.createElement('small');
+            cat.textContent = p.categoria_nome;
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = p.nome;
+
+            const descricao = document.createElement('p');
+            descricao.textContent = p.descricao;
+
+            const preco = document.createElement('strong');
+            preco.className = 'preco';
+            preco.textContent = moeda(p.preco);
+
+            const estoque = document.createElement('span');
+            estoque.className = 'estoque';
+            estoque.textContent = p.estoque > 0
+                ? 'Em estoque: ' + p.estoque
+                : 'Esgotado';
+
+            const botao = document.createElement('button');
+            botao.className = 'btn product-button';
+
+            botao.textContent = p.estoque > 0
+                ? 'Adicionar ao carrinho'
+                : 'Indisponível';
+
+            botao.disabled = p.estoque <= 0;
+
+            botao.addEventListener('click', () => {
+                adicionar(p.id, botao);
+            });
+
+            const linkAvaliacao = document.createElement('a');
+            linkAvaliacao.href = '/avaliar/' + p.id + '/';
+            linkAvaliacao.textContent = '★ Avaliações do produto';
+            linkAvaliacao.className = 'back-link';
+            linkAvaliacao.style.marginTop = '12px';
+
+            info.append(cat, titulo, descricao, preco, estoque, botao, linkAvaliacao);
+            card.append(foto, info);
+            grade.appendChild(card);
+        });
+    }
+
+    fetch('/api/produtos/')
+        .then(resposta => {
+            if (!resposta.ok) {
+                throw new Error('Erro na API');
+            }
+            return resposta.json();
+        })
+        .then(dados => {
+            produtos = dados;
+
+            const categorias = [
+                ...new Set(produtos.map(p => p.categoria_nome))
+            ];
+
+            categorias.forEach(nome => {
+                const opcao = document.createElement('option');
+                opcao.value = nome;
+                opcao.textContent = nome;
+                categoria.appendChild(opcao);
+            });
+
+            renderizar();
+        })
+        .catch(() => {
+            status.textContent = 'Não foi possível carregar o catálogo.';
+        });
+
+    busca.addEventListener('input', renderizar);
+    categoria.addEventListener('change', renderizar);
+    ordenacao.addEventListener('change', renderizar);
+    precoMax.addEventListener('input', renderizar);
+</script>
+
+{% endblock %}

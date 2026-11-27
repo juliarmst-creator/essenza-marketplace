@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block titulo %}Essenza | Marketplace{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'loja/style.css' %}">
+</head>
+<body>
+
+    <div class="topbar">
+        ESCOLHAS QUE TRANSFORMAM O SEU DIA
+    </div>
+
+    <header class="header">
+        <div class="nav-container">
+
+            <a class="logo" href="{% url 'catalogo' %}">
+                essenza<span>.</span>
+            </a>
+
+            <nav>
+                <a href="{% url 'catalogo' %}">Início</a>
+                <a href="{% url 'catalogo' %}#produtos">Catálogo</a>
+                <a href="{% url 'painel_vendedor' %}">Vendedores</a>
+            </nav>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <span>Olá, {{ user.username }}</span>
+                    <form method="post" action="{% url 'rest_framework:logout' %}">
+                        {% csrf_token %}
+                        <button class="text-button">Sair</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'rest_framework:login' %}?next=/">
+                        Entrar
+                    </a>
+                {% endif %}
+
+                <a class="cart-link" href="{% url 'carrinho' %}">
+                    Carrinho (<span id="contador">0</span>)
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        {% for message in messages %}
+            <div class="msg {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% block conteudo %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div>
+                <h2>essenza.</h2>
+                <p>O essencial é extraordinário.</p>
+            </div>
+            <div>
+                <h4>Projeto acadêmico</h4>
+                <p>Construção de Backend — IESB</p>
+                <p>Django & Django REST Framework</p>
+            </div>
+        </div>
+        <div class="copyright">
+            Essenza Marketplace — 2026
+        </div>
+    </footer>
+
+    <script>
+        const carrinhoSessao = {{ request.session.carrinho.values|length|default:0 }};
+
+        let totalCarrinho = 0;
+
+        {% for id, quantidade in request.session.carrinho.items %}
+            totalCarrinho += {{ quantidade }};
+        {% endfor %}
+
+        function gravarContador(n) {
+            document.getElementById('contador').textContent = n;
+
+            try {
+                localStorage.setItem('itensCarrinho', String(n));
+            } catch (erro) {
+                console.error(erro);
+            }
+        }
+
+        gravarContador(totalCarrinho);
+    </script>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+</html>

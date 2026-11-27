@@ -1,0 +1,115 @@
+{% extends 'loja/base.html' %}
+
+{% block titulo %}Painel do vendedor | Essenza{% endblock %}
+
+{% block conteudo %}
+
+<section class="dashboard">
+
+    <span class="eyebrow">ESSENZA BUSINESS</span>
+
+    <h1>Painel do vendedor</h1>
+
+    <p class="subtitle">
+        Bem-vindo(a), {{ user.username }}.
+        Acompanhe o desempenho dos seus produtos.
+    </p>
+
+    <div class="dashboard-grid">
+
+        <div class="metric-card">
+            <small>PRODUTOS CADASTRADOS</small>
+            <strong>{{ total_produtos }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <small>UNIDADES EM PEDIDOS</small>
+            <strong>{{ unidades }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <small>VALOR TOTAL EM PEDIDOS</small>
+            <strong>R$ {{ total_vendas|floatformat:2 }}</strong>
+        </div>
+
+    </div>
+
+    <section class="dashboard-section">
+
+        <h2>Desempenho por produto</h2>
+
+        <div class="table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Unidades</th>
+                        <th>Valor total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in relatorio %}
+                    <tr>
+                        <td>{{ item.produto__nome }}</td>
+                        <td>{{ item.unidades }}</td>
+                        <td>R$ {{ item.total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            Nenhum pedido registrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <h2>Meus produtos</h2>
+
+        <div class="table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for produto in produtos %}
+                    <tr>
+                        <td>{{ produto.nome }}</td>
+                        <td>R$ {{ produto.preco|floatformat:2 }}</td>
+                        <td>{{ produto.estoque }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            Nenhum produto cadastrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <a class="btn" href="/admin/loja/produto/">
+            Gerenciar meus produtos →
+        </a>
+
+    </section>
+
+</section>
+
+{% endblock %}
